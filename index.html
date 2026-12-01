@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Starsea · 星辰大海 — 运行在你机器上的 AI 同事</title>
+  <meta name="description" content="Starsea 是一个开源的 AI 同事：在你的电脑上研究、写作、审代码、整理文件。边界由你定，审批由你握。" />
+  <meta name="theme-color" content="#04070d" />
+  <meta property="og:title" content="Starsea · 星辰大海" />
+  <meta property="og:description" content="运行在你机器上的 AI 同事。研究、写作、审代码、整理文件——边界由你定。" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2c894' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><g transform='translate(9.8 9.8) scale(0.68) translate(-12 -12)'><path d='M12 2.4C12.55 7.6 16.4 11.45 21.6 12C16.4 12.55 12.55 16.4 12 21.6C11.45 16.4 7.6 12.55 2.4 12C7.6 11.45 11.45 7.6 12 2.4Z'/></g><circle cx='18.6' cy='18.4' r='1.9'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-mark" viewBox="0 0 24 24">
+      <g transform="translate(9.8 9.8) scale(0.68) translate(-12 -12)">
+        <path d="M12 2.4C12.55 7.6 16.4 11.45 21.6 12C16.4 12.55 12.55 16.4 12 21.6C11.45 16.4 7.6 12.55 2.4 12C7.6 11.45 11.45 7.6 12 2.4Z" />
+      </g>
+      <circle cx="18.6" cy="18.4" r="1.9" />
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24">
+      <path d="M12 2.4c.5 4.7 2.5 6.7 7.2 7.2-4.7.5-6.7 2.5-7.2 7.2-.5-4.7-2.5-6.7-7.2-7.2 4.7-.5 6.7-2.5 7.2-7.2z" />
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M7 17 17 7" /><path d="M9 7h8v8" />
+    </symbol>
+  </svg>
+
+  <!-- ── 星辰大海 · 粒子场（particles.js ×3 + 流星画布 + 光标光晕） ── -->
+  <div class="scene" aria-hidden="true">
+    <div class="layer sky" id="stars"></div>
+    <div class="horizon"></div>
+    <div class="layer sea sea-far" id="sea-far"></div>
+    <div class="layer sea sea-near" id="sea-near"></div>
+    <div class="water-glow"></div>
+    <canvas class="meteors" id="meteors"></canvas>
+    <div class="halo" id="halo"></div>
+  </div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#abilities">跳到正文</a>
+
+  <!-- ── 导航 ── -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Starsea 首页">
+        <svg class="ic ic-mark brand-mark" aria-hidden="true"><use href="#i-mark" /></svg>
+        <span class="brand-name">STARSEA</span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#abilities">能力</a>
+        <a href="#governance">治理</a>
+        <a href="#sdk">SDK</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-gh" href="https://github.com/coco15096800261/starsea" target="_blank" rel="noreferrer">GitHub <span class="gh-arrow">↗</span></a>
+        <a class="nav-auth-link" href="#" data-auth="login">登录</a>
+        <a class="nav-auth-link" href="#" data-auth="register">注册</a>
+        <a class="btn btn-nav" href="#download">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ── Hero ── -->
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <p class="kicker reveal">Open source · Local-first · MIT</p>
+        <p class="wordmark reveal" aria-hidden="true">STARSEA</p>
+        <h1 class="title reveal">星辰大海</h1>
+        <p class="lede reveal">一个住进你电脑的 AI 同事。它研究、写作、审代码、整理文件——<br class="pc-only" />边界由你来定，事情交给它。</p>
+        <div class="cta-row reveal">
+          <a class="btn btn-primary" href="#download">下载桌面端</a>
+          <a class="btn btn-ghost" href="https://github.com/coco15096800261/starsea" target="_blank" rel="noreferrer">
+            查看源码 <svg class="ic ic-line"><use href="#i-arrow" /></svg>
+          </a>
+        </div>
+        <p class="meta reveal">macOS 12+ <b>·</b> Windows 10/11 <b class="opt">·</b> <span class="opt">Apple Silicon 与 x64</span> <b>·</b> 公测中</p>
+
+        <div class="term reveal" aria-label="Starsea 运行示意，可以点一点">
+          <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><em>starsea — run</em></div>
+          <div class="term-body">
+            <p class="tl"><span class="p">$</span> starsea run <span class="s">"把下载文件夹整理成项目结构"</span></p>
+            <p class="tl dim">扫描 214 个文件 · 识别 12 类</p>
+            <p class="tl">计划已生成，等待你批准<span class="cursor" aria-hidden="true"></span></p>
+            <div class="term-plan" id="termPlan" aria-hidden="true">
+              <p class="tl dim">├─ <span class="s">desk/项目A/</span> · 86 文件</p>
+              <p class="tl dim">├─ <span class="s">desk/项目B/</span> · 42 文件</p>
+              <p class="tl dim">└─ <span class="s">desk/_归档/</span> · 71 文件</p>
+            </div>
+            <div class="term-actions" id="termActions">
+              <button class="term-btn hot" type="button" id="approveBtn">批准执行</button>
+              <button class="term-btn" type="button" id="planBtn" aria-expanded="false" aria-controls="termPlan">先看计划</button>
+            </div>
+            <p class="tl ok hidden" id="termDone"><span>✓</span> 已批准 · 整理完成，全部留在你的机器上</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 01 能力 ── -->
+    <section class="section" id="abilities">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <p class="label">01 — Abilities · 能力</p>
+          <h2 class="sec-title">它能替你做的，<br />远不止回答问题。</h2>
+          <p class="sec-desc">从一件具体的事开始——它在你的机器上读文件、查资料、改代码，越界之前会停下来等你。</p>
+        </header>
+        <div class="feature-grid">
+          <article class="card reveal" style="--i:0">
+            <div class="card-top"><span class="idx">A1</span><svg class="ic ic-fill"><use href="#i-sparkle" /></svg></div>
+            <h3>研究成稿</h3>
+            <p>给一句问题，带回来一份有出处的简报，而不是一屏搜索结果。</p>
+          </article>
+          <article class="card reveal" style="--i:1">
+            <div class="card-top"><span class="idx">A2</span><svg class="ic ic-fill"><use href="#i-sparkle" /></svg></div>
+            <h3>代码评审</h3>
+            <p>通读整个 PR，指出真正会出事的地方，给出可以直接合并的意见。</p>
+          </article>
+          <article class="card reveal" style="--i:2">
+            <div class="card-top"><span class="idx">A3</span><svg class="ic ic-fill"><use href="#i-sparkle" /></svg></div>
+            <h3>文件归置</h3>
+            <p>把散落的下载文件夹、会议录音、素材，整理成你找得到的样子。</p>
+          </article>
+          <article class="card reveal" style="--i:3">
+            <div class="card-top"><span class="idx">A4</span><svg class="ic ic-fill"><use href="#i-sparkle" /></svg></div>
+            <h3>接入你的工具</h3>
+            <p>Slack、MCP、浏览器与本机应用，只在被你允许的范围内工作。</p>
+          </article>
+          <article class="card reveal" style="--i:4">
+            <div class="card-top"><span class="idx">A5</span><svg class="ic ic-fill"><use href="#i-sparkle" /></svg></div>
+            <h3>计划先行</h3>
+            <p>动手前先把计划摊开给你看；敏感动作逐一确认，不擅作主张。</p>
+          </article>
+          <article class="card reveal" style="--i:5">
+            <div class="card-top"><span class="idx">A6</span><svg class="ic ic-fill"><use href="#i-sparkle" /></svg></div>
+            <h3>本地模型</h3>
+            <p>接自己的 API Key，或在 Ollama 上跑本地模型，数据不出门。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 02 治理 ── -->
+    <section class="section" id="governance">
+      <div class="wrap split">
+        <div class="sticky reveal">
+          <p class="label">02 — Governed by design · 治理</p>
+          <h2 class="sec-title">能动性越大，<br />边界越要清楚。</h2>
+          <p class="sec-desc">Starsea 把权限、审批与沙箱做成默认，而不是藏在设置里的选项。</p>
+          <a class="link-arrow" href="https://github.com/coco15096800261/starsea/blob/main/SECURITY.md" target="_blank" rel="noreferrer">
+            阅读安全设计 <svg class="ic ic-line"><use href="#i-arrow" /></svg>
+          </a>
+        </div>
+        <ol class="gov-list">
+          <li class="gov-row reveal">
+            <span class="n">01</span>
+            <div>
+              <h3>权限分级</h3>
+              <p>读、写、执行分级授权；按目录、按工具、按会话分别生效。</p>
+            </div>
+          </li>
+          <li class="gov-row reveal">
+            <span class="n">02</span>
+            <div>
+              <h3>审批闸门</h3>
+              <p>创建文件、执行命令、发送消息——动作越敏感，确认越多一道。</p>
+            </div>
+          </li>
+          <li class="gov-row reveal">
+            <span class="n">03</span>
+            <div>
+              <h3>沙箱执行</h3>
+              <p>命令可以跑在 Windows Sandbox 或 NVIDIA OpenShell 里，与你的文件隔离。</p>
+            </div>
+          </li>
+          <li class="gov-row reveal">
+            <span class="n">04</span>
+            <div>
+              <h3>全程可审计</h3>
+              <p>每一次工具调用都留下记录，事后能回看它究竟做过什么。</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ── 03 SDK ── -->
+    <section class="section" id="sdk">
+      <div class="wrap">
+        <header class="sec-head reveal">
+          <p class="label">03 — Harness SDK · 内核</p>
+          <h2 class="sec-title">同一个内核，<br />造你自己的 agent。</h2>
+          <p class="sec-desc">桌面端只是起点。用 TypeScript SDK 或 Rust 引擎，把流式响应、工具调用、审批与持久会话带进你的应用。</p>
+        </header>
+        <div class="sdk-grid">
+          <div class="sdk-copy reveal">
+            <div class="install">
+              <code>npm install https://github.com/coco15096800261/starsea/releases/download/sdk-v0.1.0-beta.5/starsea-harness-sdk-0.1.0-beta.5.tgz</code>
+              <button class="copy" type="button" data-copy="npm install https://github.com/coco15096800261/starsea/releases/download/sdk-v0.1.0-beta.5/starsea-harness-sdk-0.1.0-beta.5.tgz" aria-label="复制安装命令">复制</button>
+            </div>
+            <div class="points">
+              <div class="pt">
+                <svg class="ic ic-fill"><use href="#i-sparkle" /></svg>
+                <div><h4>流式事件</h4><p>每一次思考、每一个工具调用，都以事件流的形式交到你手里。</p></div>
+              </div>
+              <div class="pt">
+                <svg class="ic ic-fill"><use href="#i-sparkle" /></svg>
+                <div><h4>持久会话</h4><p>会话可恢复、可迁移，中断之后接着来，不丢上下文。</p></div>
+              </div>
+              <div class="pt">
+                <svg class="ic ic-fill"><use href="#i-sparkle" /></svg>
+                <div><h4>可嵌入的内核</h4><p>Rust 引擎原生嵌入，或走 npm 上的 TypeScript SDK。</p></div>
+              </div>
+            </div>
+            <a class="link-arrow" href="https://github.com/coco15096800261/starsea/blob/main/harness/README.md" target="_blank" rel="noreferrer">
+              打开 Harness 文档 <svg class="ic ic-line"><use href="#i-arrow" /></svg>
+            </a>
+          </div>
+          <pre class="code reveal" aria-label="Harness SDK 示例代码"><code><span class="k">import</span> { Harness } <span class="k">from</span> <span class="s">"starsea-harness-sdk"</span>;
+
+<span class="k">const</span> agent = <span class="k">await</span> Harness.<span class="f">connect</span>({
+  model: <span class="s">"claude-sonnet-4-5"</span>,
+  tools: [<span class="s">"files"</span>, <span class="s">"web"</span>, <span class="s">"shell"</span>],
+});
+
+<span class="k">for await</span> (<span class="k">const</span> event <span class="k">of</span> agent.<span class="f">run</span>(<span class="s">"整理这份调研"</span>)) {
+  console.<span class="f">log</span>(event.type);
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 04 下载 ── -->
+    <section class="section download" id="download">
+      <div class="wrap">
+        <p class="label center reveal">04 — Download · 下载</p>
+        <h2 class="big reveal">开始你的<br />第一件委托。</h2>
+        <p class="dl-desc reveal">下载、填入模型密钥，说出第一件事。桌面端处于公测，会持续更新。</p>
+        <div class="cta-row reveal">
+          <a class="btn btn-primary btn-lg" href="https://download.openworker.com/mac" target="_blank" rel="noreferrer">下载 macOS</a>
+          <a class="btn btn-ghost btn-lg" href="https://download.openworker.com/windows" target="_blank" rel="noreferrer">下载 Windows</a>
+        </div>
+        <p class="note reveal">开源 MIT 许可 · Windows 构建暂未签名，安装时会出现 SmartScreen 提示。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── 页脚 ── -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="#top" aria-label="回到顶部">
+            <svg class="ic ic-mark brand-mark"><use href="#i-mark" /></svg>
+            <span class="brand-name">STARSEA</span>
+          </a>
+          <p>星辰与海，<br />都在你自己的机器上。</p>
+        </div>
+        <nav class="foot-col" aria-label="产品">
+          <h4>产品</h4>
+          <a href="#abilities">能力</a>
+          <a href="#governance">治理</a>
+          <a href="#download">下载</a>
+        </nav>
+        <nav class="foot-col" aria-label="资源">
+          <h4>资源</h4>
+          <a href="https://github.com/coco15096800261/starsea/blob/main/harness/README.md" target="_blank" rel="noreferrer">Harness SDK</a>
+          <a href="https://github.com/coco15096800261/starsea/blob/main/SECURITY.md" target="_blank" rel="noreferrer">安全设计</a>
+          <a href="https://github.com/coco15096800261/starsea/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">贡献指南</a>
+        </nav>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> Starsea · 以 MIT 许可开源</span>
+        <span>Designed between stars and sea.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 常驻读数 -->
+  <div class="readout gauge" id="gauge" aria-hidden="true">
+    <span class="ro-label">潮汐 TIDE</span>
+    <span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <b id="tideVal">0.42</b>
+  </div>
+  <div class="readout coord" id="coord" aria-hidden="true">X 0.000 · Y 0.000</div>
+
+  <dialog class="auth" id="authDialog" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <div class="auth-head">
+        <svg class="ic ic-mark brand-mark" aria-hidden="true"><use href="#i-mark" /></svg>
+        <span class="brand-name" id="authTitle">STARSEA</span>
+        <button class="auth-close" id="authClose" type="button" aria-label="关闭">&times;</button>
+      </div>
+      <div class="auth-tabs" role="tablist" aria-label="账户">
+        <button class="auth-tab is-on" type="button" role="tab" aria-selected="true" data-mode="login">登录</button>
+        <button class="auth-tab" type="button" role="tab" aria-selected="false" data-mode="register">注册</button>
+      </div>
+      <form class="auth-form" id="authForm" novalidate>
+        <label class="field">
+          <span>用户名</span>
+          <input name="username" type="text" autocomplete="username" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input name="password" type="password" autocomplete="current-password" />
+        </label>
+        <label class="field" data-register-only hidden>
+          <span>邀请码</span>
+          <input name="invite" type="text" autocomplete="off" spellcheck="false" placeholder="内测邀请码" />
+        </label>
+        <p class="auth-hint" data-register-only hidden>内测阶段，注册需要邀请码。</p>
+        <p class="auth-msg" id="authMsg" role="status"></p>
+        <button class="btn btn-primary auth-submit" type="submit" id="authSubmit">登录</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="assets/particles.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
