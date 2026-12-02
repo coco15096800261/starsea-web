@@ -411,11 +411,52 @@
 
   /* ═══════════════════ 登录 / 注册 ══════════════════════════ */
 
-  // 接口就绪后填入；POST JSON：登录 { username, password }，注册另带 { invite }
+  // POST JSON：登录 { username, password }，注册另带 { invite }
   const AUTH_API = {
-    login: null,
-    register: null,
+    login: "/api/login",
+    register: "/api/register",
   };
+  const ACCOUNT_API = {
+    me: "/api/me",
+    logout: "/api/logout",
+  };
+  const AUTH_KEY = "starsea.auth";
+
+  function loadAuth() {
+    try {
+      return JSON.parse(window.localStorage.getItem(AUTH_KEY) || "null");
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveAuth(user) {
+    try {
+      window.localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+    } catch (err) {
+      /* 存不进去（隐私模式等）就只保持当前会话 */
+    }
+  }
+
+  function clearAuth() {
+    try {
+      window.localStorage.removeItem(AUTH_KEY);
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  async function fetchMe(token) {
+    const res = await fetch(ACCOUNT_API.me, {
+      headers: { Authorization: "Bearer " + token },
+    });
+    if (!res.ok) {
+      const err = new Error("unauthorized");
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
+  }
 
   (function auth() {
     const dlg = document.getElementById("authDialog");
@@ -431,6 +472,92 @@
     const passwordIn = form.elements.password;
     const inviteIn = form.elements.invite;
     let mode = "login";
+
+    const userMenu = document.getElementById("userMenu");
+    const userChip = document.getElementById("userChip");
+    const userPop = document.getElementById("userPop");
+    const userAvatar = document.getElementById("userAvatar");
+    const userName = document.getElementById("userName");
+    const userPopId = document.getElementById("userPopId");
+    const userPopLabel = document.getElementById("userPopLabel");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function closePop() {
+      userPop.hidden = true;
+      userChip.setAttribute("aria-expanded", "false");
+    }
+
+    function renderAuth() {
+      const user = loadAuth();
+      const logged = !!(user && user.token);
+      document.querySelectorAll("[data-auth]").forEach((el) => {
+        el.hidden = logged;
+      });
+      userMenu.hidden = !logged;
+      if (!logged) {
+        closePop();
+        return;
+      }
+      const name = user.nickname || user.username || "用户";
+      userName.textContent = name;
+      userPopId.textContent = "@" + (user.username || "");
+      const label = (user.label || "").trim();
+      userPopLabel.textContent = label;
+      userPopLabel.hidden = !label;
+      userAvatar.replaceChildren();
+      if (user.avatar) {
+        const img = document.createElement("img");
+        img.src = user.avatar;
+        img.alt = "";
+        img.addEventListener("error", () => {
+          userAvatar.textContent = name.slice(0, 1).toUpperCase();
+        });
+        userAvatar.appendChild(img);
+      } else {
+        userAvatar.textContent = name.slice(0, 1).toUpperCase();
+      }
+    }
+
+    userChip.addEventListener("click", () => {
+      const open = userPop.hidden;
+      userPop.hidden = !open;
+      userChip.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!userPop.hidden && !e.target.closest(".user-menu")) closePop();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !userPop.hidden) closePop();
+    });
+    logoutBtn.addEventListener("click", () => {
+      const user = loadAuth();
+      closePop();
+      clearAuth();
+      renderAuth();
+      if (user && user.token) {
+        fetch(ACCOUNT_API.logout, {
+          method: "POST",
+          headers: { Authorization: "Bearer " + user.token },
+        }).catch(() => {});
+      }
+    });
+
+    // 恢复登录态：先按本地缓存渲染，再向 /api/me 校验一次
+    renderAuth();
+    const cached = loadAuth();
+    if (cached && cached.token) {
+      fetchMe(cached.token)
+        .then((profile) => {
+          saveAuth(Object.assign({}, cached, profile, { token: cached.token }));
+          renderAuth();
+        })
+        .catch((err) => {
+          if (err && err.status === 401) {
+            clearAuth();
+            renderAuth();
+          }
+        });
+    }
 
     function showMsg(text, isErr) {
       msg.textContent = text;
@@ -492,10 +619,6 @@
       if (mode === "register" && !invite) return showMsg("注册需要邀请码", true);
 
       const endpoint = AUTH_API[mode];
-      if (!endpoint) {
-        showMsg("账户服务接口待接入，开通后会在这里直接登录。", false);
-        return;
-      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = mode === "login" ? "登录中…" : "注册中…";
@@ -513,6 +636,22 @@
           setMode("login");
           showMsg("注册成功，请登录。", false);
         } else {
+          const token = data && data.token;
+          if (!token) throw new Error("登录响应缺少 token");
+          let profile = null;
+          try {
+            profile = await fetchMe(token);
+          } catch (err) {
+            /* 资料暂时拉不到，先按用户名展示 */
+          }
+          saveAuth({
+            token,
+            username: (profile && profile.username) || username,
+            nickname: (profile && profile.nickname) || "",
+            avatar: (profile && profile.avatar) || "",
+            label: (profile && profile.label) || "",
+          });
+          renderAuth();
           showMsg("登录成功。", false);
           window.setTimeout(closeAuth, 700);
         }

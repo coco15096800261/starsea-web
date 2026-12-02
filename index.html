@@ -10,7 +10,7 @@
   <meta property="og:description" content="运行在你机器上的 AI 同事。研究、写作、审代码、整理文件——边界由你定。" />
   <meta property="og:type" content="website" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2c894' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'><g transform='translate(9.8 9.8) scale(0.68) translate(-12 -12)'><path d='M12 2.4C12.55 7.6 16.4 11.45 21.6 12C16.4 12.55 12.55 16.4 12 21.6C11.45 16.4 7.6 12.55 2.4 12C7.6 11.45 11.45 7.6 12 2.4Z'/></g><circle cx='18.6' cy='18.4' r='1.9'/></svg>" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261202" />
 </head>
 <body>
 
@@ -60,6 +60,17 @@
         <a class="nav-gh" href="https://github.com/coco15096800261/starsea" target="_blank" rel="noreferrer">GitHub <span class="gh-arrow">↗</span></a>
         <a class="nav-auth-link" href="#" data-auth="login">登录</a>
         <a class="nav-auth-link" href="#" data-auth="register">注册</a>
+        <div class="user-menu" id="userMenu" hidden>
+          <button class="user-chip" id="userChip" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="user-avatar" id="userAvatar" aria-hidden="true"></span>
+            <span class="user-name" id="userName"></span>
+          </button>
+          <div class="user-pop" id="userPop" hidden>
+            <p class="user-pop-id" id="userPopId"></p>
+            <p class="user-pop-label" id="userPopLabel" hidden></p>
+            <button class="user-logout" id="logoutBtn" type="button">退出登录</button>
+          </div>
+        </div>
         <a class="btn btn-nav" href="#download">下载</a>
       </div>
     </div>
@@ -79,7 +90,7 @@
             查看源码 <svg class="ic ic-line"><use href="#i-arrow" /></svg>
           </a>
         </div>
-        <p class="meta reveal">macOS 12+ <b>·</b> Windows 10/11 <b class="opt">·</b> <span class="opt">Apple Silicon 与 x64</span> <b>·</b> 公测中</p>
+        <p class="meta reveal">Windows 10/11 <b>·</b> x64 <b>·</b> 公测中</p>
 
         <div class="term reveal" aria-label="Starsea 运行示意，可以点一点">
           <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><em>starsea — run</em></div>
@@ -242,10 +253,10 @@
         <h2 class="big reveal">开始你的<br />第一件委托。</h2>
         <p class="dl-desc reveal">下载、填入模型密钥，说出第一件事。桌面端处于公测，会持续更新。</p>
         <div class="cta-row reveal">
-          <a class="btn btn-primary btn-lg" href="https://download.openworker.com/mac" target="_blank" rel="noreferrer">下载 macOS</a>
-          <a class="btn btn-ghost btn-lg" href="https://download.openworker.com/windows" target="_blank" rel="noreferrer">下载 Windows</a>
+          <a class="btn btn-primary btn-lg" href="https://starsea.qingteng.xin/releases/Starsea-windows-setup.exe" target="_blank" rel="noreferrer">下载 Windows</a>
+          <span class="btn btn-ghost btn-lg is-disabled" aria-disabled="true">macOS 开发中</span>
         </div>
-        <p class="note reveal">开源 MIT 许可 · Windows 构建暂未签名，安装时会出现 SmartScreen 提示。</p>
+        <p class="note reveal">v0.3.5 · 开源 MIT 许可 · Windows 构建暂未签名，安装时会出现 SmartScreen 提示。</p>
       </div>
     </section>
   </main>
@@ -321,6 +332,6 @@
   </dialog>
 
   <script src="assets/particles.min.js"></script>
-  <script src="main.js"></script>
+  <script src="main.js?v=20261202"></script>
 </body>
 </html>

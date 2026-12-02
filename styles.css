@@ -254,6 +254,88 @@ main,
 .nav-auth-link:hover { color: var(--paper); }
 .nav-auth-link[data-auth="register"] { color: var(--paper); }
 
+/* ── 登录后的用户小卡 ── */
+.user-menu { position: relative; }
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s;
+}
+.user-chip:hover { border-color: var(--accent-dim); background: rgba(255, 255, 255, 0.05); }
+.user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  color: #05080e;
+  background: linear-gradient(135deg, #e2c894, #b99a5e);
+}
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.user-name {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 180px;
+  padding: 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: rgba(8, 13, 22, 0.96);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+}
+.user-pop-id {
+  padding: 4px 8px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-pop-label {
+  padding: 0 8px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--accent-dim);
+}
+.user-logout {
+  width: 100%;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.user-logout:hover { color: var(--accent); background: rgba(226, 200, 148, 0.06); }
+
 /* ═══ Buttons ════════════════════════════════════════════ */
 .btn {
   display: inline-flex;
@@ -287,6 +369,7 @@ main,
 
 .btn-nav { padding: 8px 18px; font-size: 13px; }
 .btn-lg { padding: 15px 34px; font-size: 15px; }
+.btn.is-disabled { opacity: 0.4; pointer-events: none; }
 
 /* ═══ Auth dialog ════════════════════════════════════════ */
 .auth {
@@ -1001,6 +1084,7 @@ body.modal-open { overflow: hidden; }
   .nav-gh { display: none; }
   .nav-actions { gap: 14px; }
   .nav-auth-link { font-size: 13px; }
+  .user-name { max-width: 76px; }
 
   .hero { padding-top: 118px; }
   .wordmark { letter-spacing: 0.5em; text-indent: 0.5em; }
@@ -1008,7 +1092,6 @@ body.modal-open { overflow: hidden; }
   .pc-only { display: none; }
   .meta { font-size: 9.5px; letter-spacing: 0.08em; }
   .meta b { margin: 0 6px; }
-  .meta .opt { display: none; }
 
   .feature-grid { grid-template-columns: 1fr; }
   .card-top { margin-bottom: 26px; }
